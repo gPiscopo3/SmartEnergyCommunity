@@ -1,0 +1,16 @@
+# .dockerignore
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+*.env
+*.venv
+deployment/
+!.gitignore
+.git
+.vscode
+.DS_Store
+Thumbs.db

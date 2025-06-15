@@ -1,0 +1,359 @@
+[
+	{
+		"inputs": [],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "consumed",
+				"type": "uint256"
+			}
+		],
+		"name": "ConsumptionReported",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "limit",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "consumed",
+				"type": "uint256"
+			}
+		],
+		"name": "PenaltyDetected",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			}
+		],
+		"name": "ScheduleDeleted",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			}
+		],
+		"name": "ScheduleRegistered",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "newLimit",
+				"type": "uint256"
+			}
+		],
+		"name": "ScheduleUpdated",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			}
+		],
+		"name": "deleteSchedule",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			}
+		],
+		"name": "getAllScheduling",
+		"outputs": [
+			{
+				"internalType": "uint8[]",
+				"name": "slots",
+				"type": "uint8[]"
+			},
+			{
+				"internalType": "uint256[]",
+				"name": "kwhLimits",
+				"type": "uint256[]"
+			},
+			{
+				"internalType": "uint256[]",
+				"name": "kwhConsumeds",
+				"type": "uint256[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			}
+		],
+		"name": "getSlotInfo",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "kwhLimit",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "kwhConsumed",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			}
+		],
+		"name": "getUserSlots",
+		"outputs": [
+			{
+				"internalType": "uint8[]",
+				"name": "",
+				"type": "uint8[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "owner",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"internalType": "uint8[]",
+				"name": "slotIndex",
+				"type": "uint8[]"
+			},
+			{
+				"internalType": "uint256[]",
+				"name": "kwhLimits",
+				"type": "uint256[]"
+			}
+		],
+		"name": "registerSchedule",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			},
+			{
+				"internalType": "uint256",
+				"name": "consumed",
+				"type": "uint256"
+			}
+		],
+		"name": "reportConsumption",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "newOwner",
+				"type": "address"
+			}
+		],
+		"name": "transferOwnership",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "user",
+				"type": "address"
+			},
+			{
+				"internalType": "uint32",
+				"name": "date",
+				"type": "uint32"
+			},
+			{
+				"internalType": "uint8",
+				"name": "slot",
+				"type": "uint8"
+			},
+			{
+				"internalType": "uint256",
+				"name": "newLimit",
+				"type": "uint256"
+			}
+		],
+		"name": "updateSlotLimit",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	}
+]
