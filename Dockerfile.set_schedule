@@ -1,0 +1,26 @@
+FROM python:3.13-slim
+
+# Imposta la directory di lavoro
+WORKDIR /app
+
+# Installa le dipendenze necessarie
+COPY ethereum/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Crea le directory necessarie
+RUN mkdir -p ethereum/contract
+RUN mkdir -p ethereum/src
+
+# Copia i file necessari
+COPY ethereum/contract/contract_abi.json ./ethereum/contract/
+COPY ethereum/src/set_schedule.py ./ethereum/src/
+
+# Imposta le variabili d'ambiente (puoi anche passarle con -e al run)
+ENV GANACHE_URL=http://host.docker.internal:8545
+ENV CONTRACT_URL=http://host.docker.internal:8000/deployment
+ENV ACCOUNT_NUMBER=0
+ENV SCHEDULER_KEY=0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d
+ENV PYTHONUNBUFFERED=1
+
+# Default command, può essere sovrascritto da docker run
+ENTRYPOINT ["python", "./ethereum/src/set_schedule.py"]

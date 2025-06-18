@@ -1,9 +1,11 @@
+import requests
 from web3 import Web3
 import json
 import argparse
+import os
 
-# Connessione a Ganache
-ganache_url = "http://127.0.0.1:8545"
+# Connessione a Ganache tramite variabile d'ambiente
+ganache_url = os.environ.get("GANACHE_URL", "http://127.0.0.1:8545")
 web3 = Web3(Web3.HTTPProvider(ganache_url))
 
 # Verifica della connessione
@@ -14,17 +16,22 @@ else:
     exit(1)
 
 # Utilizziamo il primo account di Ganache per creare il contratto (owner del contratto)
-account = web3.eth.accounts[0]
-private_key = "0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d"
+acc_number = os.environ.get("ACCOUNT_NUMBER", "0")
+account = web3.eth.accounts[int(acc_number)]
 
-# Recupero dell'indirizzo del contratto dal file deployment.json e caricamento dell'ABI del contratto
-with open('deployment\\deployment.json', 'r') as f:
-    deployment_info = json.load(f)
+private_key = os.environ.get("SCHEDULER_KEY")
+if not private_key:
+    print("SCHEDULER_KEY environment variable not set.")
+    exit(1)
+
+contract_url = os.environ.get("CONTRACT_URL", "http://127.0.0.1:8000/deployment")
+response = requests.get(contract_url)
+deployment_info = response.json()
 
 contract_address = deployment_info['contractAddress']
 print(f"Contract address loaded: {contract_address}")
 
-with open('contract\\contract_abi.json', 'r') as abi_file:
+with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
     contract_abi = json.load(abi_file)
 
 # Creazione dell'istanza del contratto

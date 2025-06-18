@@ -1,0 +1,69 @@
+version: "3.8"
+
+services:
+  ganache:
+    image: trufflesuite/ganache:v7.9.1
+    ports:
+      - "8545:8545"
+    command: --host 0.0.0.0 --port 8545 --deterministic
+    networks:
+      - smartnet
+
+  deploy_contract:
+    build:
+      context: .
+      dockerfile: Dockerfile.deploy_contract
+    environment:
+      - GANACHE_URL=http://ganache:8545
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - ganache
+    ports:
+      - "5000:5000"
+    networks:
+      - smartnet
+
+  smart_meter:
+    build:
+      context: .
+      dockerfile: Dockerfile.smart_meter
+    environment:
+      - GANACHE_URL=http://ganache:8545
+      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - deploy_contract
+    networks:
+      - smartnet
+
+  set_schedule:
+    build:
+      context: .
+      dockerfile: Dockerfile.set_schedule
+    environment:
+      - GANACHE_URL=http://ganache:8545
+      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - ACCOUNT_NUMBER=0
+      - SCHEDULER_KEY=0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - deploy_contract
+    networks:
+      - smartnet
+
+  event_listener:
+    build:
+      context: .
+      dockerfile: Dockerfile.event_listener
+    environment:
+      - GANACHE_URL=http://ganache:8545
+      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - deploy_contract
+    networks:
+      - smartnet
+
+networks:
+  smartnet:
+    driver: bridge

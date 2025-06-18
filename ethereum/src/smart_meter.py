@@ -1,13 +1,15 @@
 import random
 import time
+import requests
 from web3 import Web3
 import json
 import argparse
+import os
 
 # Script per reportare il consumo di energia da parte di un utente mediante uno smart meter
 
-# Connessiona a Ganache
-ganache_url = "http://127.0.0.1:8545"
+# Connessione a Ganache tramite variabile d'ambiente
+ganache_url = os.environ.get("GANACHE_URL", "http://127.0.0.1:8545")
 web3 = Web3(Web3.HTTPProvider(ganache_url))
 
 if web3.is_connected():
@@ -15,11 +17,15 @@ if web3.is_connected():
 else:
     print("Failed to connect to Ganache")
 
-# Recupero dell'indirizzo del contratto dal file deployment.json e dell'ABI del contratto
-with open('deployment\\deployment.json', 'r') as f:
-    deployment_info = json.load(f)
+# Recupero l'indirizzo dell'indirizzo del contratto e l'ABI
+contract_url = os.environ.get("CONTRACT_URL", "http://127.0.0.1:8000/deployment")
+response = requests.get(contract_url)
+deployment_info = response.json()
 
-with open('contract\\contract_abi.json', 'r') as abi_file:
+contract_address = deployment_info['contractAddress']
+print(f"Contract address loaded: {contract_address}")
+
+with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
     contract_abi = json.load(abi_file)
 
 contract_address = deployment_info['contractAddress']
@@ -64,8 +70,14 @@ for slot in range(slots):
         signed_transaction = web3.eth.account.sign_transaction(transaction, private_key)
         transaction_hash = web3.eth.send_raw_transaction(signed_transaction.raw_transaction)
         print("Transaction sent...")
-        receipt = web3.eth.wait_for_transaction_receipt(transaction_hash)
-        print("Transaction received!")
+        try:
+            receipt = web3.eth.wait_for_transaction_receipt(transaction_hash)
+            if receipt.status == 1:
+                print("Transaction successful!")
+            else:
+                print("Transaction failed!")
+        except Exception as e:
+            print(f"Error while waiting for transaction receipt: {e}")
         print()
 
         time.sleep(5)  # Attesa tra i report per evitare di inviare troppe transazioni in rapida successione
