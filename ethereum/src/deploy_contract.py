@@ -1,8 +1,10 @@
 from web3 import Web3
 import json
+from flask import Flask, jsonify
+import os
 
-# Connessione a Ganache
-ganache_url = "http://127.0.0.1:8545"
+# Connessione a Ganache tramite variabile d'ambiente http://host.docker.internal:8545
+ganache_url = os.environ.get("GANACHE_URL", "http://127.0.0.1:8545")
 web3 = Web3(Web3.HTTPProvider(ganache_url))
 
 # Verifica della connessione
@@ -13,10 +15,10 @@ else:
     exit(1)
 
 # Caricamento dell'ABI e del bytecode del contratto ottenuti mediante Remix IDE
-with open('contract\\contract_abi.json', 'r') as abi_file:
+with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
     contract_abi = json.load(abi_file)
 
-with open('contract\\contract_bytecode.txt', 'r') as byte_code_file:
+with open('ethereum/contract/contract_bytecode.txt', 'r') as byte_code_file:
     contract_bytecode = byte_code_file.read().strip()
 
 # Utilizziamo il primo account di Ganache per creare il contratto
@@ -55,7 +57,6 @@ print(f"Contract deployed at address: {txn_receipt.contractAddress}")
 print("Contract deployment successful!")
 print()
 
-
 # Salva su JSON
 deployment_info = {
     "contractAddress": txn_receipt.contractAddress
@@ -65,3 +66,14 @@ with open('deployment.json', 'w') as f:
     json.dump(deployment_info, f, indent=2)
 print("Deployment info saved to deployment.json")
 
+# Espone deployment.json tramite una semplice API REST usando Flask
+app = Flask(__name__)
+
+@app.route('/deployment', methods=['GET'])
+def get_deployment():
+    with open('deployment.json', 'r') as f:
+        data = json.load(f)
+    return jsonify(data)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)

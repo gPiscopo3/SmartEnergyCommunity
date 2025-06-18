@@ -1,0 +1,23 @@
+FROM python:3.13-slim
+
+# Imposta la directory di lavoro
+WORKDIR /app
+
+# Installa le dipendenze necessarie
+COPY ethereum/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Crea le directory necessarie
+RUN mkdir -p ethereum/contract
+RUN mkdir -p ethereum/src
+
+# Copia i file necessari
+COPY ethereum/contract/contract_abi.json ./ethereum/contract/
+COPY ethereum/src/event_listener.py ./ethereum/src/
+
+# Imposta le variabili d'ambiente
+ENV GANACHE_URL=http://host.docker.internal:8545
+ENV CONTRACT_URL=http://host.docker.internal:8000/deployment
+ENV PYTHONUNBUFFERED=1
+
+ENTRYPOINT ["python", "./ethereum/src/event_listener.py"]

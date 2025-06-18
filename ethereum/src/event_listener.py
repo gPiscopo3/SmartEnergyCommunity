@@ -1,8 +1,11 @@
+import os
 from web3 import Web3
 import json
 import time
+import requests
 
-ganache_url = "http://127.0.0.1:8545"
+# Connessione a Ganache tramite variabile d'ambiente http://host.docker.internal:8545
+ganache_url = os.environ.get("GANACHE_URL", "http://127.0.0.1:8545")
 web3 = Web3(Web3.HTTPProvider(ganache_url))
 
 if web3.is_connected():
@@ -10,11 +13,12 @@ if web3.is_connected():
 else:
     print("Failed to connect to Ganache")
 
-with open('contract\\contract_abi.json', 'r') as abi_file:
+with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
     contract_abi = json.load(abi_file)
 
-with open('deployment\\deployment.json', 'r') as f:
-    deployment_info = json.load(f)
+contract_url = os.environ.get("CONTRACT_URL", "http://127.0.0.1:8000/deployment")
+response = requests.get(contract_url)
+deployment_info = response.json()
 
 contract_address = deployment_info['contractAddress']
 print(f"Contract address loaded: {contract_address}")
