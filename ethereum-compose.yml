@@ -1,13 +1,21 @@
-version: "3.8"
+version: "3.9"
 
 services:
   ganache:
     image: trufflesuite/ganache:v7.9.1
+    command: --host 0.0.0.0 --port 8545 --deterministic
     ports:
       - "8545:8545"
-    command: --host 0.0.0.0 --port 8545 --deterministic
-    networks:
-      - smartnet
+    networks: [smartnet]
+    healthcheck:
+      test:  [
+          "CMD-SHELL",
+          "node -e \"require('net').connect(8545,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))\""
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s        # dà a Ganache qualche secondo per bootare
 
   deploy_contract:
     build:
@@ -17,11 +25,20 @@ services:
       - GANACHE_URL=http://ganache:8545
       - PYTHONUNBUFFERED=1
     depends_on:
-      - ganache
+      ganache:
+        condition: service_healthy
     ports:
       - "5000:5000"
-    networks:
-      - smartnet
+    networks: [smartnet]
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "python - <<'PY'\nimport sys,urllib.request,urllib.error,os\ntry:\n  urllib.request.urlopen('http://localhost:5000/deployment',timeout=3)\nexcept Exception:\n  sys.exit(1)\nsys.exit(0)\nPY"
+        ] 
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s       # un po’ di margine per il deployment
 
   smart_meter:
     build:
@@ -32,9 +49,9 @@ services:
       - CONTRACT_URL=http://deploy_contract:5000/deployment
       - PYTHONUNBUFFERED=1
     depends_on:
-      - deploy_contract
-    networks:
-      - smartnet
+      deploy_contract:
+        condition: service_healthy
+    networks: [smartnet]
 
   set_schedule:
     build:
@@ -47,9 +64,9 @@ services:
       - SCHEDULER_KEY=0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d
       - PYTHONUNBUFFERED=1
     depends_on:
-      - deploy_contract
-    networks:
-      - smartnet
+      deploy_contract:
+        condition: service_healthy
+    networks: [smartnet]
 
   event_listener:
     build:
@@ -60,9 +77,9 @@ services:
       - CONTRACT_URL=http://deploy_contract:5000/deployment
       - PYTHONUNBUFFERED=1
     depends_on:
-      - deploy_contract
-    networks:
-      - smartnet
+      deploy_contract:
+        condition: service_healthy
+    networks: [smartnet]
 
 networks:
   smartnet:
