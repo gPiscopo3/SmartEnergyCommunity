@@ -18,9 +18,7 @@ services:
       start_period: 5s        # dà a Ganache qualche secondo per bootare
 
   deploy_contract:
-    build:
-      context: .
-      dockerfile: Dockerfile.deploy_contract
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-deploy_contract:latest
     environment:
       - GANACHE_URL=http://ganache:8545
       - PYTHONUNBUFFERED=1
@@ -41,9 +39,7 @@ services:
       start_period: 10s       # un po’ di margine per il deployment
 
   smart_meter:
-    build:
-      context: .
-      dockerfile: Dockerfile.smart_meter
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-smart_meter:latest
     environment:
       - GANACHE_URL=http://ganache:8545
       - CONTRACT_URL=http://deploy_contract:5000/deployment
@@ -54,6 +50,7 @@ services:
     networks: [smartnet]
 
   set_schedule:
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-set_schedule:latest
     build:
       context: .
       dockerfile: Dockerfile.set_schedule
@@ -69,9 +66,7 @@ services:
     networks: [smartnet]
 
   event_listener:
-    build:
-      context: .
-      dockerfile: Dockerfile.event_listener
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-event_listener:latest
     environment:
       - GANACHE_URL=http://ganache:8545
       - CONTRACT_URL=http://deploy_contract:5000/deployment
