@@ -1,0 +1,62 @@
+stages:
+  - build
+
+smart_meter-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.smart_meter" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-smart_meter:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-smart_meter:latest"
+
+set_schedule-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.set_schedule" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-set_schedule:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-set_schedule:latest"
+
+event_listener-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.event_listener" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-event_listener:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-event_listener:latest"
+
+deploy_contract-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.deploy_contract" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-deploy_contract:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-deploy_contract:latest"
