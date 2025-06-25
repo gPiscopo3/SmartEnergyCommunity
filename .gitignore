@@ -43,3 +43,6 @@ Thumbs.db
 # Solidity artifacts
 **/artifacts/
 **/cache/
+
+# Hyperledger Fabric samples
+fabric-samples/

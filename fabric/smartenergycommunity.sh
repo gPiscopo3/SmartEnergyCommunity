@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# This script is used to set up the Smart Energy Community Hyperledger Fabric network.
+
+# Exit on error
+set -e
+
+# Variables
+CC_NAME="smartenergycommunity"
+CC_PATH="../../fabric/chaincode/"
+CC_LANG="go"
+CC_CHANNEL=""smartenergychannel""
+
+# Setting up the network...
+echo -e "\033[1;33mSetting up the Smart Energy Community Hyperledger Fabric network...\033[0m"
+
+../fabric-samples/test-network/network.sh down
+../fabric-samples/test-network/network.sh up createChannel -c $CC_CHANNEL
+
+echo -e "\033[1;33mSmart Energy Community Hyperledger Fabric network and channel '$CC_CHANNEL' created successfully.\033[0m"
+
+# Deploy the hyperledger fabric chaincode
+echo -e "\033[1;33mDeploying chaincode...\033[0m"
+
+../fabric-samples/test-network/network.sh deployCC \
+    -ccn "$CC_NAME" \
+    -ccp "$CC_PATH" \
+    -ccl "$CC_LANG" \
+    -c "$CC_CHANNEL"
+
+echo -e "\033[1;33mChaincode '$CC_NAME' deployed successfully on channel '$CC_CHANNEL'.\033[0m"
