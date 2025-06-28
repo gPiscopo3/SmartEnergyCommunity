@@ -46,3 +46,9 @@ Thumbs.db
 
 # Hyperledger Fabric samples
 fabric-samples/
+
+# Node.js artifacts
+**/node_modules/
+**/package-lock.json
+**/wallet/
+

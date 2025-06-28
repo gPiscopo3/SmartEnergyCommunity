@@ -14,8 +14,12 @@ CC_CHANNEL=""smartenergychannel""
 # Setting up the network...
 echo -e "\033[1;33mSetting up the Smart Energy Community Hyperledger Fabric network...\033[0m"
 
+
 ../fabric-samples/test-network/network.sh down
-../fabric-samples/test-network/network.sh up createChannel -c $CC_CHANNEL
+# Clean up previous walltet
+rm -rf src/wallet
+
+../fabric-samples/test-network/network.sh up createChannel -c $CC_CHANNEL -ca
 
 echo -e "\033[1;33mSmart Energy Community Hyperledger Fabric network and channel '$CC_CHANNEL' created successfully.\033[0m"
 
@@ -29,3 +33,13 @@ echo -e "\033[1;33mDeploying chaincode...\033[0m"
     -c "$CC_CHANNEL"
 
 echo -e "\033[1;33mChaincode '$CC_NAME' deployed successfully on channel '$CC_CHANNEL'.\033[0m"
+
+# Enroll the admin user
+echo -e "\033[1;33mEnrolling the admin user...\033[0m"
+
+cd src
+node enrollAdmin.js
+
+# Register and enroll the user
+echo -e "\033[1;33mRegistering and enrolling the user...\033[0m"
+node registerEnrollUser.js
