@@ -14,7 +14,6 @@ CC_CHANNEL=""smartenergychannel""
 # Setting up the network...
 echo -e "\033[1;33mSetting up the Smart Energy Community Hyperledger Fabric network...\033[0m"
 
-
 ../fabric-samples/test-network/network.sh down
 # Clean up previous walltet
 rm -rf src/wallet
@@ -40,6 +39,6 @@ echo -e "\033[1;33mEnrolling the admin user...\033[0m"
 cd src
 node enrollAdmin.js
 
-# Register and enroll the user
-echo -e "\033[1;33mRegistering and enrolling the user...\033[0m"
-node registerEnrollUser.js
+# Register and enroll the users
+echo -e "\033[1;33mRegistering and enrolling the users...\033[0m"
+node registerEnrollUser.js 5
