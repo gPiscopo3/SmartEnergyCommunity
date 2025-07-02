@@ -42,3 +42,5 @@ node enrollAdmin.js
 # Register and enroll the users
 echo -e "\033[1;33mRegistering and enrolling the users...\033[0m"
 node registerEnrollUser.js 5
+
+## TO DO: Quando la test network è pronta bisogna anche spostare il file connection-org1.json nella cartella src
