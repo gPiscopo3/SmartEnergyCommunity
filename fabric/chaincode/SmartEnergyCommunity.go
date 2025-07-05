@@ -54,7 +54,7 @@ func (s *SmartContract) onlyOwner(ctx contractapi.TransactionContextInterface) e
 		return err
 	}
 	if string(ownerBytes) != caller {
-		return fmt.Errorf("Only owner can perform this operation")
+		return fmt.Errorf("only owner can perform this operation")
 	}
 	return nil
 }
@@ -64,7 +64,7 @@ func (s *SmartContract) TransferOwnership(ctx contractapi.TransactionContextInte
 		return err
 	}
 	if strings.TrimSpace(newOwner) == "" {
-		return fmt.Errorf("New owner cannot be empty")
+		return fmt.Errorf("new owner cannot be empty")
 	}
 	return ctx.GetStub().PutState(ownerKey, []byte(newOwner))
 }
@@ -79,22 +79,22 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 	// Parse slotIndices
 	var slotIndices []uint8
 	if err := json.Unmarshal([]byte(slotIndicesJSON), &slotIndices); err != nil {
-		return fmt.Errorf("Failed to parse slotIndices: %v", err)
+		return fmt.Errorf("failed to parse slotIndices: %v", err)
 	}
 	// Parse kwhLimits
 	var kwhLimits []uint64
 	if err := json.Unmarshal([]byte(kwhLimitsJSON), &kwhLimits); err != nil {
-		return fmt.Errorf("Failed to parse kwhLimits: %v", err)
+		return fmt.Errorf("failed to parse kwhLimits: %v", err)
 	}
 	if len(slotIndices) != len(kwhLimits) {
-		return fmt.Errorf("Array mismatch: slotIndices and kwhLimits must have same length")
+		return fmt.Errorf("array mismatch: slotIndices and kwhLimits must have same length")
 	}
 	if len(slotIndices) == 0 {
-		return fmt.Errorf("At least one time slot must be provided")
+		return fmt.Errorf("at least one time slot must be provided")
 	}
 	// Validate date
 	if _, err := time.Parse("2006-01-02", date); err != nil {
-		return fmt.Errorf("Invalid date format. Use YYYY-MM-DD")
+		return fmt.Errorf("invalid date format. Use YYYY-MM-DD")
 	}
 	// Key
 	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
@@ -106,7 +106,7 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 		return err
 	}
 	if exists != nil {
-		return fmt.Errorf("Schedule already exists")
+		return fmt.Errorf("schedule already exists")
 	}
 	// Build slots
 	slots := make(map[uint8]TimeSlot)
@@ -136,11 +136,12 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 // ReportConsumption: only user
 func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInterface, date string, slot uint8, consumed uint64) error {
 	user, err := s.GetSubmittingClientIdentity(ctx)
+
 	if err != nil {
 		return err
 	}
 	if consumed == 0 {
-		return fmt.Errorf("Consumed energy must be greater than 0")
+		return fmt.Errorf("consumed energy must be greater than 0")
 	}
 	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
 	if err != nil {
@@ -151,7 +152,7 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 		return err
 	}
 	if scheduleBytes == nil {
-		return fmt.Errorf("No schedule found")
+		return fmt.Errorf("no schedule found for user %s", user)
 	}
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
@@ -159,11 +160,11 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 	}
 	ts, ok := schedule.Slots[slot]
 	if !ok {
-		return fmt.Errorf("Slot %d not found", slot)
+		return fmt.Errorf("slot %d not found", slot)
 	}
 	// Overflow check
 	if ts.KwhConsumed > ^uint64(0)-consumed {
-		return fmt.Errorf("Consumption overflow detected")
+		return fmt.Errorf("consumption overflow detected")
 	}
 	ts.KwhConsumed += consumed
 	schedule.Slots[slot] = ts
@@ -195,7 +196,7 @@ func (s *SmartContract) UpdateSlotLimit(ctx contractapi.TransactionContextInterf
 		return err
 	}
 	if scheduleBytes == nil {
-		return fmt.Errorf("No schedule found")
+		return fmt.Errorf("no schedule found")
 	}
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
@@ -203,7 +204,7 @@ func (s *SmartContract) UpdateSlotLimit(ctx contractapi.TransactionContextInterf
 	}
 	ts, ok := schedule.Slots[slot]
 	if !ok {
-		return fmt.Errorf("Slot %d not found", slot)
+		return fmt.Errorf("slot %d not found", slot)
 	}
 	ts.KwhLimit = newLimit
 	schedule.Slots[slot] = ts
@@ -232,7 +233,7 @@ func (s *SmartContract) DeleteSchedule(ctx contractapi.TransactionContextInterfa
 		return err
 	}
 	if scheduleBytes == nil {
-		return fmt.Errorf("No schedule found")
+		return fmt.Errorf("no schedule found")
 	}
 	if err := ctx.GetStub().DelState(scheduleKey); err != nil {
 		return err
@@ -254,7 +255,7 @@ func (s *SmartContract) GetSlotInfo(ctx contractapi.TransactionContextInterface,
 		return nil, err
 	}
 	if scheduleBytes == nil {
-		return nil, fmt.Errorf("No schedule found")
+		return nil, fmt.Errorf("no schedule found")
 	}
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
@@ -262,7 +263,7 @@ func (s *SmartContract) GetSlotInfo(ctx contractapi.TransactionContextInterface,
 	}
 	ts, ok := schedule.Slots[slot]
 	if !ok {
-		return nil, fmt.Errorf("Slot %d not found", slot)
+		return nil, fmt.Errorf("slot %d not found", slot)
 	}
 	return &ts, nil
 }
@@ -278,7 +279,7 @@ func (s *SmartContract) GetUserSlots(ctx contractapi.TransactionContextInterface
 		return nil, err
 	}
 	if scheduleBytes == nil {
-		return nil, fmt.Errorf("No schedule found")
+		return nil, fmt.Errorf("no schedule found")
 	}
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
@@ -298,7 +299,7 @@ func (s *SmartContract) GetAllScheduling(ctx contractapi.TransactionContextInter
 		return nil, err
 	}
 	if scheduleBytes == nil {
-		return nil, fmt.Errorf("No schedule found")
+		return nil, fmt.Errorf("no schedule found")
 	}
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
@@ -326,6 +327,10 @@ func (s *SmartContract) GetSubmittingClientIdentity(ctx contractapi.TransactionC
 		return "", err
 	}
 	return id, nil
+}
+
+func (s *SmartContract) GetSubmittingClientIdentityPublic(ctx contractapi.TransactionContextInterface) (string, error) {
+	return s.GetSubmittingClientIdentity(ctx)
 }
 
 func main() {

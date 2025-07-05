@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@fidm/x509": "^1.2.1",
     "fabric-ca-client": "^2.2.20",
     "fabric-network": "^2.2.20"
   }

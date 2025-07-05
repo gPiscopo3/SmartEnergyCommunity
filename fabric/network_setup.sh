@@ -15,12 +15,18 @@ CC_CHANNEL=""smartenergychannel""
 echo -e "\033[1;33mSetting up the Smart Energy Community Hyperledger Fabric network...\033[0m"
 
 ../fabric-samples/test-network/network.sh down
-# Clean up previous walltet
+# Clean up previous wallet and connection files
 rm -rf src/wallet
+rm -rf src/connection-org1.json
 
 ../fabric-samples/test-network/network.sh up createChannel -c $CC_CHANNEL -ca
 
 echo -e "\033[1;33mSmart Energy Community Hyperledger Fabric network and channel '$CC_CHANNEL' created successfully.\033[0m"
+
+# Copy the connection-org1.json file to src directory
+echo -e "\033[1;33mCopying connection-org1.json file...\033[0m"
+
+cp ../fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json src
 
 # Deploy the hyperledger fabric chaincode
 echo -e "\033[1;33mDeploying chaincode...\033[0m"
@@ -43,4 +49,3 @@ node enrollAdmin.js
 echo -e "\033[1;33mRegistering and enrolling the users...\033[0m"
 node registerEnrollUser.js 5
 
-## TO DO: Quando la test network è pronta bisogna anche spostare il file connection-org1.json nella cartella src
