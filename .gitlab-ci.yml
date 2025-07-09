@@ -60,3 +60,63 @@ deploy_contract-job:
   script:
     - docker build -f "Dockerfile.deploy_contract" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-deploy_contract:latest" .
     - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-deploy_contract:latest"
+
+fabric_eventListener-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.fabric_eventListener" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_eventListener:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_eventListener:latest"
+
+fabric_initLedger-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.fabric_initLedger" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_initLedger:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_initLedger:latest"
+
+fabric_registerSchedule-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.fabric_registerSchedule" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_registerSchedule:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_registerSchedule:latest"
+
+fabric_setConsumption-job:
+  image:
+    name: docker
+    pull_policy: if-not-present
+  services:
+    - name: docker:dind
+      pull_policy: if-not-present
+  stage: build
+  before_script:
+    - docker info
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -f "Dockerfile.fabric_setConsumption" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_setConsumption:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_setConsumption:latest"
