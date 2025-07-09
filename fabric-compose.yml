@@ -4,7 +4,7 @@ networks:
 
 services: 
   initLedger:
-    image: smc_fabric_init_ledger:latest
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_init_ledger:latest
     container_name: smc_fabric_init_ledger
     volumes: 
       - ./fabric/src/network:/network
@@ -13,7 +13,7 @@ services:
       - test
 
   eventListener:
-    image: smc_fabric_event_listener:latest
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_event_listener:latest
     container_name: smc_fabric_event_listener
     volumes:
       - ./fabric/src/network:/network
@@ -28,7 +28,7 @@ services:
       start_period: 10s
       
   registerSchedule:
-    image: smc_fabric_register_schedule:latest
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_register_schedule:latest
     container_name: smc_fabric_register_schedule
     volumes:
       - ./fabric/src/network:/network
@@ -40,7 +40,7 @@ services:
         condition: service_healthy
 
   setConsumption:
-    image: smc_fabric_set_consumption:latest
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_set_consumption:latest
     container_name: smc_fabric_set_consumption
     volumes:
       - ./fabric/src/network:/network
