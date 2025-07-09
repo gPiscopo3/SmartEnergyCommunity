@@ -17,7 +17,7 @@ echo -e "\033[1;33mSetting up the Smart Energy Community Hyperledger Fabric netw
 ../fabric-samples/test-network/network.sh down
 # Clean up previous wallet and connection files
 rm -rf src/wallet
-rm -rf src/connection-org1.json
+rm -rf src/network
 
 ../fabric-samples/test-network/network.sh up createChannel -c $CC_CHANNEL -ca
 
@@ -26,7 +26,15 @@ echo -e "\033[1;33mSmart Energy Community Hyperledger Fabric network and channel
 # Copy the connection-org1.json file to src directory
 echo -e "\033[1;33mCopying connection-org1.json file...\033[0m"
 
-cp ../fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json src
+mkdir -p src/network
+cp ../fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/connection-org1.json src/network/
+
+jq '
+  .peers["peer0.org1.example.com"].url |= sub("localhost"; "peer0.org1.example.com") |
+  .certificateAuthorities["ca.org1.example.com"].url |= sub("localhost"; "ca_org1")
+' src/network/connection-org1.json > src/network/connection-org1-fixed.json
+
+mv src/network/connection-org1-fixed.json src/network/connection-org1.json
 
 # Deploy the hyperledger fabric chaincode
 echo -e "\033[1;33mDeploying chaincode...\033[0m"
@@ -43,9 +51,6 @@ echo -e "\033[1;33mChaincode '$CC_NAME' deployed successfully on channel '$CC_CH
 echo -e "\033[1;33mEnrolling the admin user...\033[0m"
 
 cd src
-node enrollAdmin.js
+node enrollAndRegister.js 9
 
-# Register and enroll the users
-echo -e "\033[1;33mRegistering and enrolling the users...\033[0m"
-node registerEnrollUser.js 5
-
+echo -e "\033[1;33mAdmin user and client users enrolled successfully.\033[0m"

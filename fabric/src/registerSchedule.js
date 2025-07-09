@@ -8,7 +8,7 @@ async function getUserIdFromChaincode(wallet, ccp, identityLabel) {
         await gateway.connect(ccp, {
             wallet,
             identity: identityLabel,
-            discovery: { enabled: true, asLocalhost: true }
+            discovery: { enabled: true, asLocalhost: false }
         });
         const network = await gateway.getNetwork('smartenergychannel');
         const contract = network.getContract('smartenergycommunity');
@@ -22,7 +22,7 @@ async function getUserIdFromChaincode(wallet, ccp, identityLabel) {
 async function main() {
     try {
         // Carica la connessione al network
-        const ccpPath = path.resolve(__dirname, 'connection-org1.json');
+        const ccpPath = path.resolve(__dirname, 'network', 'connection-org1.json');
         const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));
 
         // Carica il wallet

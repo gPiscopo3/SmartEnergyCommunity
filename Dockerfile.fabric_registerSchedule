@@ -1,0 +1,10 @@
+FROM node:18-alpine
+
+COPY fabric/src/package.json ./
+COPY fabric/src/package-lock.json ./
+
+RUN npm install
+
+COPY fabric/src/registerSchedule.js ./
+
+ENTRYPOINT ["node", "registerSchedule.js"]

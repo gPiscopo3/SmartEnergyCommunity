@@ -11,7 +11,7 @@ function getRandomInt(min, max) {
 async function main() {
     try {
         // Carica la connessione al network
-        const ccpPath = path.resolve(__dirname, 'connection-org1.json'); // Modifica il path se necessario
+        const ccpPath = path.resolve(__dirname, 'network', 'connection-org1.json'); // Modifica il path se necessario
         const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));
 
         // Setup wallet e identity
@@ -38,7 +38,7 @@ async function main() {
         await gateway.connect(ccp, {
             wallet,
             identity: clientName, // Cambia se necessario
-            discovery: { enabled: true, asLocalhost: true }
+            discovery: { enabled: true, asLocalhost: false }
         });
 
         // Ottieni il network e il contract

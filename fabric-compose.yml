@@ -1,0 +1,52 @@
+networks:
+  test:
+    name: fabric_test
+
+services: 
+  initLedger:
+    image: smc_fabric_init_ledger:latest
+    container_name: smc_fabric_init_ledger
+    volumes: 
+      - ./fabric/src/network:/network
+      - ./fabric/src/wallet:/wallet
+    networks:
+      - test
+
+  eventListener:
+    image: smc_fabric_event_listener:latest
+    container_name: smc_fabric_event_listener
+    volumes:
+      - ./fabric/src/network:/network
+      - ./fabric/src/wallet:/wallet
+    networks:
+      - test
+    healthcheck:
+      test: ["CMD", "sh", "-c", "echo ok"]
+      interval: 1s
+      timeout: 2s
+      retries: 5
+      start_period: 10s
+      
+  registerSchedule:
+    image: smc_fabric_register_schedule:latest
+    container_name: smc_fabric_register_schedule
+    volumes:
+      - ./fabric/src/network:/network
+      - ./fabric/src/wallet:/wallet
+    networks:
+      - test
+    depends_on:
+      eventListener:
+        condition: service_healthy
+
+  setConsumption:
+    image: smc_fabric_set_consumption:latest
+    container_name: smc_fabric_set_consumption
+    volumes:
+      - ./fabric/src/network:/network
+      - ./fabric/src/wallet:/wallet
+    networks:
+      - test
+    depends_on:
+      eventListener:
+        condition: service_healthy

@@ -5,16 +5,17 @@ const fs = require('fs');
 async function main() {
     try {
         // Carica la connessione al network
-        const ccpPath = path.resolve(__dirname, 'connection-org1.json');
+        const ccpPath = path.resolve(__dirname, 'network', 'connection-org1.json');
         const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));
 
         // Carica il wallet e l'identità
         const walletPath = path.join(process.cwd(), 'wallet');
         const wallet = await Wallets.newFileSystemWallet(walletPath);
 
-        const identity = await wallet.get('Client5');
+        const clientName = 'admin'; // Nome del client da cui ascoltare gli eventi
+        const identity = await wallet.get(clientName);
         if (!identity) {
-            console.log('Identità Client5 non trovata nel wallet');
+            console.log(`Identità ${clientName} non trovata nel wallet`);
             return;
         }
 
@@ -22,8 +23,8 @@ async function main() {
         const gateway = new Gateway();
         await gateway.connect(ccp, {
             wallet,
-            identity: 'Client5',
-            discovery: { enabled: true, asLocalhost: true }
+            identity: clientName,
+            discovery: { enabled: true, asLocalhost: false }
         });
 
         // Ottieni il network e il contract

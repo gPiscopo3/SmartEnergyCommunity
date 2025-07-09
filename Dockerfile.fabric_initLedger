@@ -1,0 +1,10 @@
+FROM node:18-alpine
+
+COPY fabric/src/package.json ./
+COPY fabric/src/package-lock.json ./
+
+RUN npm install
+
+COPY fabric/src/initLedger.js ./
+
+CMD ["node", "initLedger.js"]
