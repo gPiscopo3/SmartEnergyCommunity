@@ -73,8 +73,8 @@ fabric_eventListener-job:
     - docker info
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
   script:
-    - docker build -f "Dockerfile.fabric_eventListener" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_eventListener:latest" .
-    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_eventListener:latest"
+    - docker build -f "Dockerfile.fabric_eventListener" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_event_listener:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_event_listener:latest"
 
 fabric_initLedger-job:
   image:
@@ -88,8 +88,8 @@ fabric_initLedger-job:
     - docker info
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
   script:
-    - docker build -f "Dockerfile.fabric_initLedger" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_initLedger:latest" .
-    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_initLedger:latest"
+    - docker build -f "Dockerfile.fabric_initLedger" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_init_ledger:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_init_ledger:latest"
 
 fabric_registerSchedule-job:
   image:
@@ -103,8 +103,8 @@ fabric_registerSchedule-job:
     - docker info
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
   script:
-    - docker build -f "Dockerfile.fabric_registerSchedule" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_registerSchedule:latest" .
-    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_registerSchedule:latest"
+    - docker build -f "Dockerfile.fabric_registerSchedule" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_register_schedule:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_register_schedule:latest"
 
 fabric_setConsumption-job:
   image:
@@ -118,5 +118,5 @@ fabric_setConsumption-job:
     - docker info
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
   script:
-    - docker build -f "Dockerfile.fabric_setConsumption" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_setConsumption:latest" .
-    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_setConsumption:latest"
+    - docker build -f "Dockerfile.fabric_setConsumption" -t "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_set_consumption:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/smartenergycommunity-hyperledger_set_consumption:latest"
