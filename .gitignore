@@ -49,7 +49,6 @@ fabric-samples/
 
 # Node.js artifacts
 **/node_modules/
-**/package-lock.json
 **/wallet/
 **/src/network/
 
