@@ -33,69 +33,54 @@ async function main() {
 
         console.log('In ascolto degli eventi dal chaincode...');
 
-        // ScheduleRegistered
+        // Aggiungi il listener per gli eventi del contract
         await contract.addContractListener(
             async (event) => {
-                try {
-                    const [user, date] = event.payload.toString().split('|');
-                    console.log(`ScheduleRegistered: user=${user}, date=${date}`);
-                } catch (err) {
-                    console.error('Errore nel listener ScheduleRegistered:', err);
+                switch (event.eventName) {
+                    case 'ScheduleRegistered':
+                        try {
+                            const [user, date] = event.payload.toString().split('|');
+                            console.log(`ScheduleRegistered: user=${user}, date=${date}`);
+                        } catch (err) {
+                            console.error('Errore nel listener ScheduleRegistered:', err);
+                        }
+                        break;
+                    case 'ConsumptionReported':
+                        try {
+                            const [user, date, slot, consumed] = event.payload.toString().split('|');
+                            console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed}`);
+                        } catch (err) {
+                            console.error('Errore nel listener ConsumptionReported:', err);
+                        }
+                        break;
+                    case 'PenaltyDetected':
+                        try {
+                            const [user, date, slot, limit, consumed] = event.payload.toString().split('|');
+                            console.log(`PenaltyDetected: user=${user}, date=${date}, slot=${slot}, limit=${limit}, consumed=${consumed}`);
+                        } catch (err) {
+                            console.error('Errore nel listener PenaltyDetected:', err);
+                        }
+                        break;
+                    case 'ScheduleDeleted':
+                        try {
+                            const [user, date] = event.payload.toString().split('|');
+                            console.log(`ScheduleDeleted: user=${user}, date=${date}`);
+                        } catch (err) {
+                            console.error('Errore nel listener ScheduleDeleted:', err);
+                        }
+                        break;
+                    case 'ScheduleUpdated':
+                        try {
+                            const [user, date, slot, newLimit] = event.payload.toString().split('|');
+                            console.log(`ScheduleUpdated: user=${user}, date=${date}, slot=${slot}, new_limit=${newLimit}`);
+                        } catch (err) {
+                            console.error('Errore nel listener ScheduleUpdated:', err);
+                        }
+                        break;
+                    default:
+                        console.log(`Evento sconosciuto: ${event.eventName}`);
                 }
-            },
-            { eventName: 'ScheduleRegistered' }
-        );
-
-        // ConsumptionReported
-        await contract.addContractListener(
-            async (event) => {
-                try {
-                    const [user, date, slot, consumed] = event.payload.toString().split('|');
-                    console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed}`);
-                } catch (err) {
-                    console.error('Errore nel listener ConsumptionReported:', err);
-                }
-            },
-            { eventName: 'ConsumptionReported' }
-        );
-
-        // PenaltyDetected
-        await contract.addContractListener(
-            async (event) => {
-                try {
-                    const [user, date, slot, limit, consumed] = event.payload.toString().split('|');
-                    console.log(`PenaltyDetected: user=${user}, date=${date}, slot=${slot}, limit=${limit}, consumed=${consumed}`);
-                } catch (err) {
-                    console.error('Errore nel listener PenaltyDetected:', err);
-                }
-            },
-            { eventName: 'PenaltyDetected' }
-        );
-
-        // ScheduleDeleted
-        await contract.addContractListener(
-            async (event) => {
-                try {
-                    const [user, date] = event.payload.toString().split('|');
-                    console.log(`ScheduleDeleted: user=${user}, date=${date}`);
-                } catch (err) {
-                    console.error('Errore nel listener ScheduleDeleted:', err);
-                }
-            },
-            { eventName: 'ScheduleDeleted' }
-        );
-
-        // ScheduleUpdated
-        await contract.addContractListener(
-            async (event) => {
-                try {
-                    const [user, date, slot, newLimit] = event.payload.toString().split('|');
-                    console.log(`ScheduleUpdated: user=${user}, date=${date}, slot=${slot}, new_limit=${newLimit}`);
-                } catch (err) {
-                    console.error('Errore nel listener ScheduleUpdated:', err);
-                }
-            },
-            { eventName: 'ScheduleUpdated' }
+            }
         );
 
         // Mantieni il processo in esecuzione
