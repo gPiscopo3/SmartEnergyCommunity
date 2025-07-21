@@ -56,6 +56,7 @@ async function main() {
                     console.log('Transazione completata.');
                 } catch (error) {
                     console.error(`Errore durante la transazione: ${error}`);
+                    process.exit(1); // Termina il programma in caso di errore
                 }
                 await new Promise(resolve => setTimeout(resolve, 5000)); // Attesa 5 secondi
             }

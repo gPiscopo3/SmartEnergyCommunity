@@ -175,10 +175,11 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 	if err := ctx.GetStub().PutState(scheduleKey, updatedBytes); err != nil {
 		return err
 	}
-	ctx.GetStub().SetEvent("ConsumptionReported", []byte(fmt.Sprintf("%s|%s|%d|%d", user, date, slot, consumed)))
+	penalty := ""
 	if ts.KwhConsumed > ts.KwhLimit {
-		ctx.GetStub().SetEvent("PenaltyDetected", []byte(fmt.Sprintf("%s|%s|%d|%d|%d", user, date, slot, ts.KwhLimit, ts.KwhConsumed)))
+		penalty = fmt.Sprintf("|PENALTY|%d|%d", ts.KwhLimit, ts.KwhConsumed)
 	}
+	ctx.GetStub().SetEvent("ConsumptionReported", []byte(fmt.Sprintf("%s|%s|%d|%d%s", user, date, slot, consumed, penalty)))
 	return nil
 }
 

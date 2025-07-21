@@ -36,6 +36,7 @@ async function main() {
         // Aggiungi il listener per gli eventi del contract
         await contract.addContractListener(
             async (event) => {
+                console.log(`Evento ricevuto: ${event.eventName} - payload: ${event.payload.toString()}`); // <--- AGGIUNGI QUESTO
                 switch (event.eventName) {
                     case 'ScheduleRegistered':
                         try {
@@ -47,8 +48,14 @@ async function main() {
                         break;
                     case 'ConsumptionReported':
                         try {
-                            const [user, date, slot, consumed] = event.payload.toString().split('|');
-                            console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed}`);
+                            const parts = event.payload.toString().split('|');
+                            const [user, date, slot, consumed] = parts;
+                            if (parts.length > 4 && parts[4] === 'PENALTY') {
+                                const [limit, totalConsumed] = [parts[5], parts[6]];
+                                console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed} (PENALTY: limit=${limit}, totalConsumed=${totalConsumed})`);
+                            } else {
+                                console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed}`);
+                            }
                         } catch (err) {
                             console.error('Errore nel listener ConsumptionReported:', err);
                         }
