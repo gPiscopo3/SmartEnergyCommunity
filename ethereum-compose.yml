@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   ganache:
     image: trufflesuite/ganache:v7.9.1
@@ -17,7 +15,7 @@ services:
       retries: 6
       start_period: 5s        # dà a Ganache qualche secondo per bootare
 
-  deploy_factory:
+  deploy-factory:
     image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/eth-deploy-factory:latest
     environment:
       - GANACHE_URL=http://ganache:8545
@@ -42,10 +40,10 @@ services:
     image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/eth-contracts-event-listener:latest
     environment:
       - GANACHE_URL=http://ganache:8545
-      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - CONTRACT_URL=http://deploy-factory:5000/deployment
       - PYTHONUNBUFFERED=1
     depends_on:
-      deploy_contract:
+      deploy-factory:
         condition: service_healthy
     networks: [smartnet]
 
@@ -53,10 +51,10 @@ services:
     image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/eth-deploy-user-contract:latest
     environment:
       - GANACHE_URL=http://ganache:8545
-      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - CONTRACT_URL=http://deploy-factory:5000/deployment
       - PYTHONUNBUFFERED=1
     depends_on:
-      deploy_contract:
+      deploy-factory:
         condition: service_healthy
     networks: [smartnet]
 
@@ -67,12 +65,12 @@ services:
       dockerfile: Dockerfile.set_schedule
     environment:
       - GANACHE_URL=http://ganache:8545
-      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - CONTRACT_URL=http://deploy-factory:5000/deployment
       - ACCOUNT_NUMBER=0
       - SCHEDULER_KEY=0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d
       - PYTHONUNBUFFERED=1
     depends_on:
-      deploy_contract:
+      deploy-factory:
         condition: service_healthy
     networks: [smartnet]
 
@@ -80,10 +78,10 @@ services:
     image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/eth-report-consumption:latest
     environment:
       - GANACHE_URL=http://ganache:8545
-      - CONTRACT_URL=http://deploy_contract:5000/deployment
+      - CONTRACT_URL=http://deploy-factory:5000/deployment
       - PYTHONUNBUFFERED=1
     depends_on:
-      deploy_contract:
+      deploy-factory:
         condition: service_healthy
     networks: [smartnet]
 

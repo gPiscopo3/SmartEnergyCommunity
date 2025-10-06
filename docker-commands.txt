@@ -1,0 +1,1 @@
+docker compose -f ethereum-compose.yml up/down
