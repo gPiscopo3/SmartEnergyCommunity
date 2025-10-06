@@ -1,18 +1,23 @@
 [
 	{
-		"inputs": [],
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_owner",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "_user",
+				"type": "address"
+			}
+		],
 		"stateMutability": "nonpayable",
 		"type": "constructor"
 	},
 	{
 		"anonymous": false,
 		"inputs": [
-			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
 			{
 				"indexed": false,
 				"internalType": "uint32",
@@ -38,12 +43,6 @@
 	{
 		"anonymous": false,
 		"inputs": [
-			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
 			{
 				"indexed": false,
 				"internalType": "uint32",
@@ -76,12 +75,6 @@
 		"anonymous": false,
 		"inputs": [
 			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
 				"indexed": false,
 				"internalType": "uint32",
 				"name": "date",
@@ -95,16 +88,16 @@
 		"anonymous": false,
 		"inputs": [
 			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
 				"indexed": false,
 				"internalType": "uint32",
 				"name": "date",
 				"type": "uint32"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint8[]",
+				"name": "slots",
+				"type": "uint8[]"
 			}
 		],
 		"name": "ScheduleRegistered",
@@ -113,12 +106,6 @@
 	{
 		"anonymous": false,
 		"inputs": [
-			{
-				"indexed": true,
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
 			{
 				"indexed": false,
 				"internalType": "uint32",
@@ -144,11 +131,6 @@
 	{
 		"inputs": [
 			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
 				"internalType": "uint32",
 				"name": "date",
 				"type": "uint32"
@@ -162,14 +144,14 @@
 	{
 		"inputs": [
 			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
 				"internalType": "uint32",
 				"name": "date",
 				"type": "uint32"
+			},
+			{
+				"internalType": "uint8[]",
+				"name": "slotIndex",
+				"type": "uint8[]"
 			}
 		],
 		"name": "getAllScheduling",
@@ -195,11 +177,6 @@
 	},
 	{
 		"inputs": [
-			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
 			{
 				"internalType": "uint32",
 				"name": "date",
@@ -228,30 +205,6 @@
 		"type": "function"
 	},
 	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
-				"internalType": "uint32",
-				"name": "date",
-				"type": "uint32"
-			}
-		],
-		"name": "getUserSlots",
-		"outputs": [
-			{
-				"internalType": "uint8[]",
-				"name": "",
-				"type": "uint8[]"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	{
 		"inputs": [],
 		"name": "owner",
 		"outputs": [
@@ -266,11 +219,6 @@
 	},
 	{
 		"inputs": [
-			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
 			{
 				"internalType": "uint32",
 				"name": "date",
@@ -331,11 +279,6 @@
 	{
 		"inputs": [
 			{
-				"internalType": "address",
-				"name": "user",
-				"type": "address"
-			},
-			{
 				"internalType": "uint32",
 				"name": "date",
 				"type": "uint32"
@@ -354,6 +297,19 @@
 		"name": "updateSlotLimit",
 		"outputs": [],
 		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "user",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
 		"type": "function"
 	}
 ]

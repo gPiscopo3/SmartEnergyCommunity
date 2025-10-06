@@ -15,10 +15,10 @@ else:
     exit(1)
 
 # Caricamento dell'ABI e del bytecode del contratto ottenuti mediante Remix IDE
-with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
+with open('ethereum/contract/EnergyContractFactoryAbi.json', 'r') as abi_file:
     contract_abi = json.load(abi_file)
 
-with open('ethereum/contract/contract_bytecode.txt', 'r') as byte_code_file:
+with open('ethereum/contract/EnergyContractFactoryBytecode.txt', 'r') as byte_code_file:
     contract_bytecode = byte_code_file.read().strip()
 
 # Utilizziamo il primo account di Ganache per creare il contratto

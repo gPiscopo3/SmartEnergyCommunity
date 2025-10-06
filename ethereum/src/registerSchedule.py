@@ -19,46 +19,37 @@ else:
 acc_number = os.environ.get("ACCOUNT_NUMBER", "0")
 account = web3.eth.accounts[int(acc_number)]
 
-private_key = os.environ.get("SCHEDULER_KEY")
+private_key = os.environ.get("SCHEDULER_KEY", "0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d")
 if not private_key:
     print("SCHEDULER_KEY environment variable not set.")
     exit(1)
 
-contract_url = os.environ.get("CONTRACT_URL", "http://127.0.0.1:8000/deployment")
-response = requests.get(contract_url)
-deployment_info = response.json()
-
-contract_address = deployment_info['contractAddress']
-print(f"Contract address loaded: {contract_address}")
-
-with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
-    contract_abi = json.load(abi_file)
-
-# Creazione dell'istanza del contratto
-contract = web3.eth.contract(address=contract_address, abi=contract_abi)
-
-# Parametrizzazione degli input tramite argomenti da linea di comando
-# Esempio di utilizzo:
-# python .\src\set_schedule.py --user_account 0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0 --schedule_date 20250605 --slot_indices 0,1,2,3,4 --kwh_limits 10,15,20,25,30
-# python .\src\set_schedule.py --user_account 0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b --schedule_date 20250605 --slot_indices 0,1,2,3,4 --kwh_limits 15,10,35,20,25
+# Esempio di utilizzo da CLI:
+# python set_schedule.py --contract_address 0x5678...efgh --schedule_date 20250605 --slot_indices 0,1,2,3,4 --kwh_limits 10,15,20,25,30
 parser = argparse.ArgumentParser(description="Register a schedule for a user.")
-parser.add_argument("--user_account", required=True, help="Indirizzo dell'utente")
+parser.add_argument("--contract_address", required=True, help="Indirizzo del contratto EnergyContract")
 parser.add_argument("--schedule_date", type=int, required=True, help="Data della schedule (es. 20250605)")
 parser.add_argument("--slot_indices", required=True, help="Indici degli slot separati da virgola (es. 0,1,2,3,4)")
 parser.add_argument("--kwh_limits", required=True, help="Limiti di consumo kWh separati da virgola (es. 10,15,20,25,30)")
 args = parser.parse_args()
 
-user_account = args.user_account.strip()
 schedule_date = args.schedule_date
 slot_indices = [int(idx.strip()) for idx in args.slot_indices.split(",") if idx.strip()]
 kwh_limits = [int(kwh.strip()) for kwh in args.kwh_limits.split(",") if kwh.strip()]
+contract_address = args.contract_address.strip()
 
-print(f"Registering schedule for user {user_account} on date {schedule_date} with slots {slot_indices} and limits {kwh_limits}")
-print()
+print(f"Contract address loaded: {contract_address}")
+print(f"Registering schedule on date {schedule_date} with slot indices {slot_indices} and kWh limits {kwh_limits} for contract {contract_address}\n")
 
-# Costruiamo la transazione per l'utente
+with open('ethereum/contract/EnergyContractAbi.json', 'r') as abi_file:
+    contract_abi = json.load(abi_file)
+
+# Creazione dell'istanza del contratto
+contract = web3.eth.contract(address=contract_address, abi=contract_abi)
+
+# Costruiamo la transazione per l'owner (senza user_account)
 user_txn = contract.functions.registerSchedule(
-    user_account, schedule_date, slot_indices, kwh_limits
+    schedule_date, slot_indices, kwh_limits
 ).build_transaction({
     'from': account,
     'nonce': web3.eth.get_transaction_count(account),

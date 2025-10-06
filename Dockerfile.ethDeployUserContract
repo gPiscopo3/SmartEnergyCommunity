@@ -12,12 +12,13 @@ RUN mkdir -p ethereum/contract
 RUN mkdir -p ethereum/src
 
 # Copia i file necessari
-COPY ethereum/contract/contract_abi.json ./ethereum/contract/
-COPY ethereum/src/event_listener.py ./ethereum/src/
+COPY ethereum/contract/EnergyContractAbi.json ./ethereum/contract/
+COPY ethereum/src/deployUserContract.py ./ethereum/src/
 
 # Imposta le variabili d'ambiente
 ENV GANACHE_URL=http://host.docker.internal:8545
 ENV CONTRACT_URL=http://host.docker.internal:8000/deployment
 ENV PYTHONUNBUFFERED=1
 
-ENTRYPOINT ["python", "./ethereum/src/event_listener.py"]
+# Default command
+ENTRYPOINT ["python", "./ethereum/src/deployUserContract.py"]

@@ -1,0 +1,29 @@
+FROM python:3.13-slim
+
+RUN apt-get update -y \
+ && apt-get install -y --no-install-recommends curl \
+ && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Imposta la directory di lavoro
+WORKDIR /app
+
+# Installa le dipendenze necessarie
+COPY ethereum/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Crea le directory necessarie
+RUN mkdir -p ethereum/contract
+RUN mkdir -p ethereum/src
+
+# Copia i file necessari
+COPY ethereum/contract/EnergyContractFactoryAbi.json ./ethereum/contract/
+COPY ethereum/contract/EnergyContractFactoryAbi.json ./ethereum/contract/
+COPY ethereum/src/deployFactory.py ./ethereum/src/
+
+# Imposta le variabili d'ambiente
+ENV GANACHE_URL=http://host.docker.internal:8545
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 5000
+
+ENTRYPOINT ["python", "./ethereum/src/deployFactory.py"]

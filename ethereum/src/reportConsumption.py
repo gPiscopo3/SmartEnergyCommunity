@@ -17,31 +17,14 @@ if web3.is_connected():
 else:
     print("Failed to connect to Ganache")
 
-# Recupero l'indirizzo dell'indirizzo del contratto e l'ABI
-contract_url = os.environ.get("CONTRACT_URL", "http://127.0.0.1:8000/deployment")
-response = requests.get(contract_url)
-deployment_info = response.json()
-
-contract_address = deployment_info['contractAddress']
-print(f"Contract address loaded: {contract_address}")
-
-with open('ethereum/contract/contract_abi.json', 'r') as abi_file:
-    contract_abi = json.load(abi_file)
-
-contract_address = deployment_info['contractAddress']
-print(f"Contract address loaded: {contract_address}")
-
-contract = web3.eth.contract(address=contract_address, abi=contract_abi)
-
-# Parser per i parametri da linea di comando
-# Esempio di utilizzo:
-# python .\src\smart_meter.py --private-key 0x6cbed15c793ce57650b9877cf6fa156fbef513c4e6134f022a85b1ffdd59b2a1 --date 20250605 --slots 4 --writes-for-slot 4
-# python .\src\smart_meter.py --private-key 0x6370fd033278c143179d81c5526140625662b8daa446c22ee2d73db3707e620c --date 20250605 --slots 4 --writes-for-slot 4
+# Esempio pratico:
+# python src/smart_meter.py --private-key 0x123abc... --contract-address 0x456def... --date 20250605 --slots 4 --writes-for-slot 4
 parser = argparse.ArgumentParser(description="Smart Meter Consumption Reporter")
-parser.add_argument('--private-key', type=str, required=True, help='Private key dell\'account')
-parser.add_argument('--date', type=int, required=True, help='Data nel formato YYYYMMDD')
-parser.add_argument('--slots', type=int, default=4, help='Numero di slot')
-parser.add_argument('--writes-for-slot', type=int, default=4, help='Numero di report per slot')
+parser.add_argument('--private-key', type=str, required=True, help='Private key dell\'account utente')
+parser.add_argument('--contract-address', type=str, required=True, help='Indirizzo del contratto EnergyContract')
+parser.add_argument('--date', type=int, required=True, help='Data di report nel formato YYYYMMDD')
+parser.add_argument('--slots', type=int, default=4, help='Numero di slot temporali da processare')
+parser.add_argument('--writes-for-slot', type=int, default=4, help='Numero di report di consumo da inviare per ogni slot')
 args = parser.parse_args()
 
 # Caricamento dell'utente e dei parametri per il report del consumo
@@ -50,6 +33,14 @@ account = web3.eth.account.from_key(private_key).address
 date = args.date
 slots = args.slots
 writes_for_slot = args.writes_for_slot
+contract_address = args.contract_address.strip()
+
+print(f"Contract address loaded: {contract_address}")
+
+with open('ethereum/contract/EnergyContractAbi.json', 'r') as abi_file:
+    contract_abi = json.load(abi_file)
+
+contract = web3.eth.contract(address=contract_address, abi=contract_abi)
 
 for slot in range(slots):
 

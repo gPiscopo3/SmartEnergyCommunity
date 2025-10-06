@@ -1,9 +1,5 @@
 FROM python:3.13-slim
 
-RUN apt-get update -y \
- && apt-get install -y --no-install-recommends curl \
- && apt-get clean && rm -rf /var/lib/apt/lists/*
-
 # Imposta la directory di lavoro
 WORKDIR /app
 
@@ -16,14 +12,13 @@ RUN mkdir -p ethereum/contract
 RUN mkdir -p ethereum/src
 
 # Copia i file necessari
-COPY ethereum/contract/contract_abi.json ./ethereum/contract/
-COPY ethereum/contract/contract_bytecode.txt ./ethereum/contract/
-COPY ethereum/src/deploy_contract.py ./ethereum/src/
+COPY ethereum/contract/EnergyContractAbi.json ./ethereum/contract/
+COPY ethereum/contract/EnergyContractFactoryAbi.json ./ethereum/contract/
+COPY ethereum/src/contractsEventListener.py ./ethereum/src/
 
 # Imposta le variabili d'ambiente
 ENV GANACHE_URL=http://host.docker.internal:8545
+ENV CONTRACT_URL=http://host.docker.internal:8000/deployment
 ENV PYTHONUNBUFFERED=1
 
-EXPOSE 5000
-
-ENTRYPOINT ["python", "./ethereum/src/deploy_contract.py"]
+ENTRYPOINT ["python", "./ethereum/src/contractsEventListener.py"]
