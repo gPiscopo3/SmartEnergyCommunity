@@ -12,6 +12,7 @@ RUN mkdir -p ethereum/contract
 RUN mkdir -p ethereum/src
 
 # Copia i file necessari
+COPY ethereum/contract/EnergyContractFactoryAbi.json ./ethereum/contract/
 COPY ethereum/contract/EnergyContractAbi.json ./ethereum/contract/
 COPY ethereum/src/deployUserContract.py ./ethereum/src/
 
