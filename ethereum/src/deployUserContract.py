@@ -25,7 +25,7 @@ deployment_info = response.json()
 factory_address = deployment_info['contractAddress']
 
 # Account owner (primo account Ganache)
-owner = w3.eth.accounts[0]
+owner = web3.eth.accounts[0]
 
 # python deployUserContract.py 0x1234567890abcdef1234567890abcdef12345678
 parser = argparse.ArgumentParser(description="Deploy a new EnergyContract for a user.")
