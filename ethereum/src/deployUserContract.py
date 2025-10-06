@@ -6,7 +6,14 @@ import sys
 import argparse
 
 # Connessione a Ganache
-w3 = Web3(Web3.HTTPProvider('http://127.0.0.1:8545'))
+ganache_url = os.environ.get("GANACHE_URL", "http://127.0.0.1:8545")
+web3 = Web3(Web3.HTTPProvider(ganache_url))
+
+if web3.is_connected():
+    print("Connected to Ganache...")
+else:
+    print("Failed to connect to Ganache")
+    exit(1)
 
 # ABI e address del contratto Factory
 with open('ethereum/contract/EnergyContractFactoryAbi.json', 'r') as abi_file:
