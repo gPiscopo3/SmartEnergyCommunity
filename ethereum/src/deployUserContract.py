@@ -34,11 +34,11 @@ args = parser.parse_args()
 
 user = args.user_account_address
 
-factory = w3.eth.contract(address=factory_address, abi=contract_abi)
+factory = web3.eth.contract(address=factory_address, abi=contract_abi)
 
 # Crea un nuovo contratto EnergyContract per l'utente
 tx_hash = factory.functions.createContract(user).transact({'from': owner})
-tx_receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
+tx_receipt = web3.eth.wait_for_transaction_receipt(tx_hash)
 
 # Ottieni l'indirizzo del nuovo contratto
 contract_created_event = factory.events.ContractCreated().process_receipt(tx_receipt)
