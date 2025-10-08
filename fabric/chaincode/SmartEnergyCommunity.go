@@ -3,8 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
-	"time"
 
 	"github.com/hyperledger/fabric-contract-api-go/contractapi"
 )
@@ -22,10 +22,16 @@ type TimeSlot struct {
 
 // Schedule structure
 type Schedule struct {
-	Date        string             `json:"date"`
-	Slots       map[uint8]TimeSlot `json:"slots"`
-	SlotIndices []uint8            `json:"slotIndices"`
-	Exists      bool               `json:"exists"`
+	Date   uint32             `json:"date"` // YYYYMMDD
+	Slots  map[uint8]TimeSlot `json:"slots"`
+	Exists bool               `json:"exists"`
+}
+
+type Contract struct {
+	UserID     string `json:"userID"`
+	OwnerID    string `json:"ownerID"`
+	ContractID string `json:"contractID"` // Unique contract identifier
+	IsActive   bool   `json:"isActive"`   // Contract status
 }
 
 // Ownership management
@@ -69,18 +75,88 @@ func (s *SmartContract) TransferOwnership(ctx contractapi.TransactionContextInte
 	return ctx.GetStub().PutState(ownerKey, []byte(newOwner))
 }
 
+// CreateContract initializes a new contract between the user and the CER owner
+func (s *SmartContract) CreateContract(ctx contractapi.TransactionContextInterface, userID string) error {
+	ownerBytes, err := ctx.GetStub().GetState(ownerKey)
+	ownerID := string(ownerBytes)
+
+	if err != nil {
+		return err
+	}
+
+	// Generate a unique contract ID
+	contractID := fmt.Sprintf("%s_%s", "contract", userID)
+
+	// Check if the contract already exists
+	contractKey := s.getContractKey(contractID)
+	existingContract, err := ctx.GetStub().GetState(contractKey)
+	if err != nil {
+		return err
+	}
+	if existingContract != nil {
+		return fmt.Errorf("contract already exists for user %s with contractID %s", userID, contractID)
+	}
+
+	// Create the contract
+	contract := Contract{
+		UserID:     userID,
+		OwnerID:    ownerID,
+		ContractID: contractID,
+		IsActive:   true,
+	}
+
+	contractBytes, err := json.Marshal(contract)
+	if err != nil {
+		return err
+	}
+
+	// Save the contract to the ledger
+	if err := ctx.GetStub().PutState(contractKey, contractBytes); err != nil {
+		return err
+	}
+
+	// Include more info in the event: contractID, userID, ownerID, isActive
+	eventPayload := fmt.Sprintf("%s|%s|%s|%t", contractID, userID, ownerID, contract.IsActive)
+	ctx.GetStub().SetEvent("ContractCreated", []byte(eventPayload))
+	return nil
+}
+
 // ========== Schedule Management ==========
 
 // RegisterSchedule: only owner
-func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInterface, user string, date string, slotIndicesJSON string, kwhLimitsJSON string) error {
+func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInterface, user string, date uint32, slotIndicesJSON string, kwhLimitsJSON string) error {
 	if err := s.onlyOwner(ctx); err != nil {
 		return err
 	}
+	// Verifica che esista un contratto attivo per l'utente
+	contractID := fmt.Sprintf("%s_%s", "contract", user)
+	contractKey := s.getContractKey(contractID)
+	contractBytes, err := ctx.GetStub().GetState(contractKey)
+	if err != nil {
+		return err
+	}
+	if contractBytes == nil {
+		return fmt.Errorf("no active contract for user %s", user)
+	}
+	var contract Contract
+	if err := json.Unmarshal(contractBytes, &contract); err != nil {
+		return err
+	}
+	if !contract.IsActive {
+		return fmt.Errorf("contract for user %s is not active", user)
+	}
+
+	// Validate date format: must be YYYYMMDD
+	if date < 10000101 || date > 99991231 {
+		return fmt.Errorf("invalid date format. Use YYYYMMDD as uint32")
+	}
+
 	// Parse slotIndices
 	var slotIndices []uint8
 	if err := json.Unmarshal([]byte(slotIndicesJSON), &slotIndices); err != nil {
 		return fmt.Errorf("failed to parse slotIndices: %v", err)
 	}
+
 	// Parse kwhLimits
 	var kwhLimits []uint64
 	if err := json.Unmarshal([]byte(kwhLimitsJSON), &kwhLimits); err != nil {
@@ -92,12 +168,10 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 	if len(slotIndices) == 0 {
 		return fmt.Errorf("at least one time slot must be provided")
 	}
-	// Validate date
-	if _, err := time.Parse("2006-01-02", date); err != nil {
-		return fmt.Errorf("invalid date format. Use YYYY-MM-DD")
-	}
+
 	// Key
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+	dateStr := strconv.FormatUint(uint64(date), 10)
+	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, dateStr})
 	if err != nil {
 		return err
 	}
@@ -108,6 +182,7 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 	if exists != nil {
 		return fmt.Errorf("schedule already exists")
 	}
+
 	// Build slots
 	slots := make(map[uint8]TimeSlot)
 	for i, slot := range slotIndices {
@@ -117,10 +192,9 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 		}
 	}
 	schedule := Schedule{
-		Date:        date,
-		Slots:       slots,
-		SlotIndices: slotIndices,
-		Exists:      true,
+		Date:   date,
+		Slots:  slots,
+		Exists: true,
 	}
 	scheduleBytes, err := json.Marshal(schedule)
 	if err != nil {
@@ -129,21 +203,41 @@ func (s *SmartContract) RegisterSchedule(ctx contractapi.TransactionContextInter
 	if err := ctx.GetStub().PutState(scheduleKey, scheduleBytes); err != nil {
 		return err
 	}
-	ctx.GetStub().SetEvent("ScheduleRegistered", []byte(fmt.Sprintf("%s|%s", user, date)))
+	ctx.GetStub().SetEvent("ScheduleRegistered", []byte(fmt.Sprintf("%s|%s|%d", contractID, user, date)))
 	return nil
 }
 
 // ReportConsumption: only user
-func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInterface, date string, slot uint8, consumed uint64) error {
+func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInterface, date uint32, slot uint8, consumed uint64) error {
 	user, err := s.GetSubmittingClientIdentity(ctx)
-
 	if err != nil {
 		return err
 	}
+
+	// Verifica che esista un contratto attivo per l'utente
+	contractID := fmt.Sprintf("%s_%s", "contract", user)
+	contractKey := s.getContractKey(contractID)
+	contractBytes, err := ctx.GetStub().GetState(contractKey)
+	if err != nil {
+		return err
+	}
+	if contractBytes == nil {
+		return fmt.Errorf("no active contract for user %s", user)
+	}
+	var contract Contract
+	if err := json.Unmarshal(contractBytes, &contract); err != nil {
+		return err
+	}
+	if !contract.IsActive {
+		return fmt.Errorf("contract for user %s is not active", user)
+	}
+
 	if consumed == 0 {
 		return fmt.Errorf("consumed energy must be greater than 0")
 	}
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+
+	dateStr := strconv.FormatUint(uint64(date), 10)
+	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, dateStr})
 	if err != nil {
 		return err
 	}
@@ -154,10 +248,12 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 	if scheduleBytes == nil {
 		return fmt.Errorf("no schedule found for user %s", user)
 	}
+
 	var schedule Schedule
 	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
 		return err
 	}
+
 	ts, ok := schedule.Slots[slot]
 	if !ok {
 		return fmt.Errorf("slot %d not found", slot)
@@ -165,6 +261,7 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 	// Overflow check
 	if ts.KwhConsumed > ^uint64(0)-consumed {
 		return fmt.Errorf("consumption overflow detected")
+
 	}
 	ts.KwhConsumed += consumed
 	schedule.Slots[slot] = ts
@@ -175,20 +272,23 @@ func (s *SmartContract) ReportConsumption(ctx contractapi.TransactionContextInte
 	if err := ctx.GetStub().PutState(scheduleKey, updatedBytes); err != nil {
 		return err
 	}
-	penalty := ""
+
 	if ts.KwhConsumed > ts.KwhLimit {
-		penalty = fmt.Sprintf("|PENALTY|%d|%d", ts.KwhLimit, ts.KwhConsumed)
+		ctx.GetStub().SetEvent("PenaltyDetected", []byte(fmt.Sprintf("%s|%s|%d|%d|%d|%d", contractID, user, date, slot, ts.KwhLimit, ts.KwhConsumed)))
+	} else {
+		ctx.GetStub().SetEvent("ConsumptionReported", []byte(fmt.Sprintf("%s|%s|%d|%d|%d|%d", contractID, user, date, slot, ts.KwhLimit, ts.KwhConsumed)))
 	}
-	ctx.GetStub().SetEvent("ConsumptionReported", []byte(fmt.Sprintf("%s|%s|%d|%d%s", user, date, slot, consumed, penalty)))
+
 	return nil
 }
 
 // UpdateSlotLimit: only owner
-func (s *SmartContract) UpdateSlotLimit(ctx contractapi.TransactionContextInterface, user string, date string, slot uint8, newLimit uint64) error {
+func (s *SmartContract) UpdateSlotLimit(ctx contractapi.TransactionContextInterface, user string, date uint32, slot uint8, newLimit uint64) error {
 	if err := s.onlyOwner(ctx); err != nil {
 		return err
 	}
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+	dateStr := strconv.FormatUint(uint64(date), 10)
+	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, dateStr})
 	if err != nil {
 		return err
 	}
@@ -216,16 +316,17 @@ func (s *SmartContract) UpdateSlotLimit(ctx contractapi.TransactionContextInterf
 	if err := ctx.GetStub().PutState(scheduleKey, updatedBytes); err != nil {
 		return err
 	}
-	ctx.GetStub().SetEvent("ScheduleUpdated", []byte(fmt.Sprintf("%s|%s|%d|%d", user, date, slot, newLimit)))
+	ctx.GetStub().SetEvent("ScheduleUpdated", []byte(fmt.Sprintf("%s|%d|%d|%d", user, date, slot, newLimit)))
 	return nil
 }
 
 // DeleteSchedule: only owner
-func (s *SmartContract) DeleteSchedule(ctx contractapi.TransactionContextInterface, user string, date string) error {
+func (s *SmartContract) DeleteSchedule(ctx contractapi.TransactionContextInterface, user string, date uint32) error {
 	if err := s.onlyOwner(ctx); err != nil {
 		return err
 	}
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+	dateStr := strconv.FormatUint(uint64(date), 10)
+	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, dateStr})
 	if err != nil {
 		return err
 	}
@@ -239,15 +340,16 @@ func (s *SmartContract) DeleteSchedule(ctx contractapi.TransactionContextInterfa
 	if err := ctx.GetStub().DelState(scheduleKey); err != nil {
 		return err
 	}
-	ctx.GetStub().SetEvent("ScheduleDeleted", []byte(fmt.Sprintf("%s|%s", user, date)))
+	ctx.GetStub().SetEvent("ScheduleDeleted", []byte(fmt.Sprintf("%s|%d", user, date)))
 	return nil
 }
 
 // ========== Query Functions ==========
 
 // GetSlotInfo
-func (s *SmartContract) GetSlotInfo(ctx contractapi.TransactionContextInterface, user string, date string, slot uint8) (*TimeSlot, error) {
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+func (s *SmartContract) GetSlotInfo(ctx contractapi.TransactionContextInterface, user string, date uint32, slot uint8) (*TimeSlot, error) {
+	dateStr := strconv.FormatUint(uint64(date), 10)
+	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, dateStr})
 	if err != nil {
 		return nil, err
 	}
@@ -269,55 +371,22 @@ func (s *SmartContract) GetSlotInfo(ctx contractapi.TransactionContextInterface,
 	return &ts, nil
 }
 
-// GetUserSlots
-func (s *SmartContract) GetUserSlots(ctx contractapi.TransactionContextInterface, user string, date string) ([]uint8, error) {
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
+func (s *SmartContract) GetContract(ctx contractapi.TransactionContextInterface, contractID string) (*Contract, error) {
+	contractKey := s.getContractKey(contractID)
+	contractBytes, err := ctx.GetStub().GetState(contractKey)
 	if err != nil {
 		return nil, err
 	}
-	scheduleBytes, err := ctx.GetStub().GetState(scheduleKey)
-	if err != nil {
-		return nil, err
+	if contractBytes == nil {
+		return nil, fmt.Errorf("contract not found")
 	}
-	if scheduleBytes == nil {
-		return nil, fmt.Errorf("no schedule found")
-	}
-	var schedule Schedule
-	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
-		return nil, err
-	}
-	return schedule.SlotIndices, nil
-}
 
-// GetAllScheduling
-func (s *SmartContract) GetAllScheduling(ctx contractapi.TransactionContextInterface, user string, date string) (map[string]interface{}, error) {
-	scheduleKey, err := ctx.GetStub().CreateCompositeKey("schedule", []string{user, date})
-	if err != nil {
+	var contract Contract
+	if err := json.Unmarshal(contractBytes, &contract); err != nil {
 		return nil, err
 	}
-	scheduleBytes, err := ctx.GetStub().GetState(scheduleKey)
-	if err != nil {
-		return nil, err
-	}
-	if scheduleBytes == nil {
-		return nil, fmt.Errorf("no schedule found")
-	}
-	var schedule Schedule
-	if err := json.Unmarshal(scheduleBytes, &schedule); err != nil {
-		return nil, err
-	}
-	limits := make([]uint64, len(schedule.SlotIndices))
-	consumeds := make([]uint64, len(schedule.SlotIndices))
-	for i, slot := range schedule.SlotIndices {
-		ts := schedule.Slots[slot]
-		limits[i] = ts.KwhLimit
-		consumeds[i] = ts.KwhConsumed
-	}
-	return map[string]interface{}{
-		"slots":        schedule.SlotIndices,
-		"kwhLimits":    limits,
-		"kwhConsumeds": consumeds,
-	}, nil
+
+	return &contract, nil
 }
 
 // ========== Utility ==========
@@ -332,6 +401,10 @@ func (s *SmartContract) GetSubmittingClientIdentity(ctx contractapi.TransactionC
 
 func (s *SmartContract) GetSubmittingClientIdentityPublic(ctx contractapi.TransactionContextInterface) (string, error) {
 	return s.GetSubmittingClientIdentity(ctx)
+}
+
+func (s *SmartContract) getContractKey(contractID string) string {
+	return fmt.Sprintf("contract_%s", contractID)
 }
 
 func main() {

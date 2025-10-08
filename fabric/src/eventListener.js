@@ -33,59 +33,56 @@ async function main() {
 
         console.log('In ascolto degli eventi dal chaincode...');
 
-        // Aggiungi il listener per gli eventi del contract
+        // Listener aggiornato per tutti gli eventi
         await contract.addContractListener(
             async (event) => {
-                console.log(`Evento ricevuto: ${event.eventName} - payload: ${event.payload.toString()}`); // <--- AGGIUNGI QUESTO
+                console.log(`Evento ricevuto: ${event.eventName}`);
+                const parts = event.payload.toString().split('|');
                 switch (event.eventName) {
+                    case 'ContractCreated':
+                        // contractID|userID|ownerID|isActive
+                        if (parts.length === 4) {
+                            const [contractID, userID, ownerID, isActive] = parts;
+                            console.log(`ContractCreated: contractID=${contractID}, userID=${userID}, ownerID=${ownerID}, isActive=${isActive} \n`);
+                        }
+                        break;
                     case 'ScheduleRegistered':
-                        try {
-                            const [user, date] = event.payload.toString().split('|');
-                            console.log(`ScheduleRegistered: user=${user}, date=${date}`);
-                        } catch (err) {
-                            console.error('Errore nel listener ScheduleRegistered:', err);
+                        // contractID|user|date
+                        if (parts.length === 3) {
+                            const [contractID, user, date] = parts;
+                            console.log(`ScheduleRegistered: contractID=${contractID}, user=${user}, date=${date} \n`);
                         }
                         break;
                     case 'ConsumptionReported':
-                        try {
-                            const parts = event.payload.toString().split('|');
-                            const [user, date, slot, consumed] = parts;
-                            if (parts.length > 4 && parts[4] === 'PENALTY') {
-                                const [limit, totalConsumed] = [parts[5], parts[6]];
-                                console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed} (PENALTY: limit=${limit}, totalConsumed=${totalConsumed})`);
-                            } else {
-                                console.log(`ConsumptionReported: user=${user}, date=${date}, slot=${slot}, consumed=${consumed}`);
-                            }
-                        } catch (err) {
-                            console.error('Errore nel listener ConsumptionReported:', err);
+                        // contractID|user|date|slot|consumed
+                        if (parts.length === 6) {
+                            const [contractID, user, date, slot, limit, consumed] = parts;
+                            console.log(`ConsumptionReported: contractID=${contractID}, user=${user}, date=${date}, slot=${slot}, limit=${limit}, consumed=${consumed} \n`);
                         }
                         break;
                     case 'PenaltyDetected':
-                        try {
-                            const [user, date, slot, limit, consumed] = event.payload.toString().split('|');
-                            console.log(`PenaltyDetected: user=${user}, date=${date}, slot=${slot}, limit=${limit}, consumed=${consumed}`);
-                        } catch (err) {
-                            console.error('Errore nel listener PenaltyDetected:', err);
+                        // contractID|user|date|slot|limit|consumed
+                        if (parts.length === 6) {
+                            const [contractID, user, date, slot, limit, consumed] = parts;
+                            console.log(`PenaltyDetected: contractID=${contractID}, user=${user}, date=${date}, slot=${slot}, limit=${limit}, consumed=${consumed} \n`);
                         }
                         break;
                     case 'ScheduleDeleted':
-                        try {
-                            const [user, date] = event.payload.toString().split('|');
-                            console.log(`ScheduleDeleted: user=${user}, date=${date}`);
-                        } catch (err) {
-                            console.error('Errore nel listener ScheduleDeleted:', err);
+                        // user|date
+                        if (parts.length === 2) {
+                            const [user, date] = parts;
+                            console.log(`ScheduleDeleted: user=${user}, date=${date} \n`);
                         }
                         break;
                     case 'ScheduleUpdated':
-                        try {
-                            const [user, date, slot, newLimit] = event.payload.toString().split('|');
-                            console.log(`ScheduleUpdated: user=${user}, date=${date}, slot=${slot}, new_limit=${newLimit}`);
-                        } catch (err) {
-                            console.error('Errore nel listener ScheduleUpdated:', err);
+                        // user|date|slot|newLimit
+                        if (parts.length === 4) {
+                            const [user, date, slot, newLimit] = parts;
+                            console.log(`ScheduleUpdated: user=${user}, date=${date}, slot=${slot}, newLimit=${newLimit} \n`);
                         }
                         break;
                     default:
-                        console.log(`Evento sconosciuto: ${event.eventName}`);
+                        console.log(`Evento sconosciuto: ${event.eventName} \n`);
                 }
             }
         );
