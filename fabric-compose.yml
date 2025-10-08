@@ -27,6 +27,18 @@ services:
       timeout: 2s
       retries: 5
       start_period: 10s
+
+  createContract:
+    image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_create_contract:latest
+    container_name: smc_fabric_create_contract
+    volumes:
+      - ./fabric/src/network:/network
+      - ./fabric/src/wallet:/wallet
+    networks:
+      - test
+    depends_on:
+      eventListener:
+        condition: service_healthy
       
   registerSchedule:
     image: gitlab.services.ding.unisannio.it:5050/g.piscopo3/smartenergycommunity/smartenergycommunity-hyperledger_register_schedule:latest
