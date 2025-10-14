@@ -2,6 +2,9 @@
 pragma solidity ^0.8.4;
 
 contract EnergyContract {
+
+    // Questre strutture definiscono l'oggetto del contratto, descrivono le prestazioni
+    // in modo determinstico, dunque limiti e consumi in kWh
     struct TimeSlot {
         uint256 kwhLimit;
         uint256 kwhConsumed;
@@ -14,16 +17,24 @@ contract EnergyContract {
         bool exists;
     }
 
+    // Le parti del contratto, 'owner' è la CER, 'user' è l'utente finale
+    // Entrambi sono indirizzi pseudonimi dunque non identificano una persona fisica
+    // Per la legge italiana manca l'identificazione informatica delle parti per la validità come forma scritta
     address public owner;
     address public user;
+
+    // Registro delle prestazioni contrattuali, mappa una data a una schedulazione
     mapping(uint32 => Schedule) private schedules;
 
+    // Eventi che notificano le operazioni più rilevanti ai fini della prova legale
+    // Hanno valore di prova, forniscono una data certa
     event ScheduleRegistered(uint32 date, uint8[] slots);
     event ConsumptionReported(uint32 date, uint8 slot, uint256 consumed);
     event PenaltyDetected(uint32 date, uint8 slot, uint256 limit, uint256 consumed);
     event ScheduleDeleted(uint32 date);
     event ScheduleUpdated(uint32 date, uint8 slot, uint256 newLimit);
 
+    // Modificatori che definiscono i ruoli e i permessi delle parti
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner can perform this operation");
         _;
@@ -34,6 +45,7 @@ contract EnergyContract {
         _;
     }
 
+    // Il costruttore inizializza le parti del contratto
     constructor(address _owner, address _user) {
         require(_owner != address(0), "Owner address is mandatory");
         require(_user != address(0), "User address is mandatory");
@@ -41,6 +53,8 @@ contract EnergyContract {
         user = _user;
     }
 
+    // Questa funzione rappresenta la definizione delle prestazioni contrattuali da parte della CER
+    // La logica che viene implementata è l'attuazione dell'accordo contrattuale
     function registerSchedule(
         uint32 date,
         uint8[] calldata slotIndex,
@@ -66,6 +80,8 @@ contract EnergyContract {
         emit ScheduleRegistered(date, slotIndex);
     }
 
+    // Questa funzione rappresenta l'adempimento di un'obbligazione contrattuale da parte dell'utente
+    // La dichiarazione del consumo ha valore legale
     function reportConsumption(
         uint32 date,
         uint8 slot,
@@ -80,12 +96,16 @@ contract EnergyContract {
 
         emit ConsumptionReported(date, slot, consumed);
 
+        // In questo punto si manifesta il "vincolo automatico" descritto dalla legge
+        // Al verificarsi di una condizione scatta un effetto predefinto che in questo caso
+        // è la segnalazione di una violazione contrattuale
         if (ts.kwhConsumed > ts.kwhLimit) {
             emit PenaltyDetected(date, slot, ts.kwhLimit, ts.kwhConsumed);
-            // TO DO: penalità
         }
     }
 
+    // Entrambe le funzioni di "get" garantiscono la trasparenza e il diritto di accesso
+    // delle parti ai termini e allo stato di esecuzione del contratto
     function getSlotInfo(
         uint32 date,
         uint8 slot
@@ -121,6 +141,9 @@ contract EnergyContract {
         return (slotIndex, limits, consumeds);
     }
 
+    // Questa funzione rappresente il diritto di modifica unilaterale del contratto. Per poter essere applicata
+    // deve essere prevista nel contratto stesso. La modifica deve rispettare eventuali normative a 
+    // tutela del consumatore
     function updateSlotLimit(
         uint32 date,
         uint8 slot,
@@ -134,6 +157,8 @@ contract EnergyContract {
         emit ScheduleUpdated(date, slot, newLimit);
     }
 
+    // Questa funzione equivale alla risoluzione o alla cancellazione di una parte del contratto
+    // Estingue gli effetti giuridici del contratto per la data specificata
     function deleteSchedule(uint32 date) external onlyOwner {
         Schedule storage schedule = schedules[date];
         require(schedule.exists, "No schedule found");
@@ -143,9 +168,11 @@ contract EnergyContract {
         emit ScheduleDeleted(date);
     }
 
+    // Funzione di cessione del contratto dal lato del gestore
     function transferOwnership(address newOwner) external onlyOwner {
         require(newOwner != address(0), "New owner cannot be zero address");
         owner = newOwner;
     }
+    
 }
 

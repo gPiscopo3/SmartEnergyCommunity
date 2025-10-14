@@ -3,35 +3,33 @@ pragma solidity ^0.8.4;
 
 import "./EnergyContract.sol";
 
-// Factory per la creazione e gestione di contratti EnergyContract individuali per ogni utente
+// La Factory è l'entità che formalizza la nascita dei singoli rapporti contrattuali.
+// Offre una piattaforma per la creazione e la gestione di contratti energetici standardizzati
 contract EnergyContractFactory {
-    // Indirizzo dell'owner che può creare nuovi contratti
+
+    // Soggetto giuridico che propone il modello contrattuale, ovvero la CER
     address public owner;
 
-    // Mappatura: utente => indirizzo del suo contratto EnergyContract
+    // Registro dei contratti, attesta che tra l'indirizzo dell'utente e l'indirizzo del contratto
+    // esiste un vincolo giuridico
     mapping(address => address) public userContracts;
 
-    // Evento emesso quando viene creato un nuovo contratto per un utente
+    // Evento che notifica la creazione del contratto. Ha valore di prova legale con una data certa
     event ContractCreated(address indexed user, address contractAddress);
 
-    // Modificatore per limitare l'accesso solo all'owner
+    // Modificatore che riserva alla CER la facoltà di stipulare nuovi contratti.
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner");
         _;
     }
 
-    // Il deployer del contratto diventa l'owner della factory
     constructor() {
         owner = msg.sender;
     }
 
-    /**
-     * @dev Crea un nuovo contratto EnergyContract per l'utente specificato.
-     *      Può essere chiamata solo dall'owner.
-     *      Salva l'indirizzo del nuovo contratto nella mappatura e emette un evento.
-     * @param user Indirizzo dell'utente per cui creare il contratto.
-     * @return address Indirizzo del nuovo contratto creato.
-     */
+    // Funzione che rappresenta il momento della stipula del contratto, il parametro user è uno pseudonimo
+    // Per la legge questo non soddisfa il requisito "previa identificazione informatica delle parti"
+    // il contratto rischia di non avere il valore di forma scritta
     function createContract(address user) external onlyOwner returns (address) {
         require(userContracts[user] == address(0), "Already exists");
         EnergyContract community = new EnergyContract(owner, user);
@@ -40,11 +38,8 @@ contract EnergyContractFactory {
         return address(community);
     }
 
-    /**
-     * @dev Restituisce l'indirizzo del contratto EnergyContract associato a un utente.
-     * @param user Indirizzo dell'utente.
-     * @return address Indirizzo del contratto associato.
-     */
+    // Funzione di consultazione che permette di verificare l'esistenza di un contratto per uno specifico utente
+    // Garantisce la trasparenza e l'accessibilità delle informazioni contrattuali
     function getCommunity(address user) external view returns (address) {
         return userContracts[user];
     }
