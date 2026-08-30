@@ -1,0 +1,56 @@
+name: Build and Push Docker Images
+
+on:
+  push:
+    branches: [ master, main ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dockerfile: Dockerfile.ethReportConsumption
+            image_name: eth-report-consumption
+          - dockerfile: Dockerfile.ethRegisterSchedule
+            image_name: eth-register-schedule
+          - dockerfile: Dockerfile.ethContractsEventListener
+            image_name: eth-contracts-event-listener
+          - dockerfile: Dockerfile.ethDeployFactory
+            image_name: eth-deploy-factory
+          - dockerfile: Dockerfile.ethDeployUserContract
+            image_name: eth-deploy-user-contract
+          - dockerfile: Dockerfile.fabric_eventListener
+            image_name: smartenergycommunity-hyperledger_event_listener
+          - dockerfile: Dockerfile.fabric_initLedger
+            image_name: smartenergycommunity-hyperledger_init_ledger
+          - dockerfile: Dockerfile.fabric_registerSchedule
+            image_name: smartenergycommunity-hyperledger_register_schedule
+          - dockerfile: Dockerfile.fabric_setConsumption
+            image_name: smartenergycommunity-hyperledger_set_consumption
+          - dockerfile: Dockerfile.fabric_createContract
+            image_name: smartenergycommunity-hyperledger_create_contract
+
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v4
+
+      - name: Log in a GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build e Push dell'immagine Docker
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.image_name }}:latest
